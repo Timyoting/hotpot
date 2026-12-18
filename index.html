@@ -1,0 +1,908 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#161210">
+<title>洺夏和野鍋物 ｜ 菜單</title>
+<link rel="preload" href="網頁素材/底稿1.webp" as="image">
+<style>*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#e6c692;--paper:#fff5e3;--serif:"Songti TC","Noto Serif TC",serif;--bar:58px}
+body{margin:0;background:radial-gradient(ellipse at 50% 39%,#43352b 0%,#251e19 53%,#110f0e 100%);height:100vh;height:100dvh;overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr) auto;color:var(--paper);font-family:"PingFang TC",sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+button{padding:0;border:none;background:none;font:inherit;color:inherit;cursor:pointer;display:grid;place-items:center;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
+button:disabled{opacity:.18;cursor:default}
+img{display:block;-webkit-user-drag:none;pointer-events:none}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+#stage{position:relative;display:grid;place-items:center;overflow:hidden;touch-action:none;padding:clamp(4px,2vh,22px) 6px 0}
+#book{position:relative;width:var(--width);height:var(--height);box-shadow:0 16px 42px #0007,0 1px 4px #0008;transform-origin:center}
+.page,.turn{position:absolute;top:0;height:100%;width:var(--page);overflow:hidden;background:#402d24}
+.page>img,.hit{position:absolute}
+.base{inset:0;width:100%;height:100%}
+.hit{border-radius:6px;touch-action:none}
+.page[data-n="1"],.page[data-n="8"]{cursor:pointer}
+#stage.zoomed{cursor:grab;touch-action:none}
+#stage.zoomed:active{cursor:grabbing}
+#zoom.on path{d:path("M15 15L21 21M7 10H13")}
+.turn{pointer-events:none;backface-visibility:hidden;z-index:3;transform-origin:left center;will-change:transform}
+.turn .page{width:100%;left:0!important}
+.turn:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#2913083d,transparent 42%,#ffdfba19);opacity:.45}
+nav,footer{display:flex;align-items:center;justify-content:center;color:var(--gold);font-variant-numeric:tabular-nums;gap:clamp(0px,1vw,12px);height:var(--bar)}
+nav{z-index:4}
+nav button,footer button,.close{height:42px;width:42px;border-radius:50%}
+#count{font:16px var(--serif);width:104px;letter-spacing:1.5px;color:var(--paper);white-space:nowrap;border-radius:5px}
+#count small{font-size:13px;color:var(--gold)}
+#count span{display:flex;align-items:baseline;gap:8px}
+@media(hover:hover){
+ button:not(.hit):enabled:hover{background:#f0d5aa16;color:white}
+ .hit:hover{background:#ffdc9910;box-shadow:inset 0 0 0 1px #ffe5b557}
+}
+dialog{margin:auto;overflow:auto;border:1px solid #dec18f59;border-radius:6px;color:var(--paper);width:min(92vw,680px);max-width:96vw;max-height:94vh;max-height:94dvh;padding:0;background:radial-gradient(ellipse at 50% 34%,#503d31,#231b17 79%);box-shadow:0 16px 64px #0008}
+dialog[open]{animation:appear .22s ease-out}
+dialog::backdrop{background:#0d0907cc;backdrop-filter:blur(6px)}
+@keyframes appear{from{opacity:.2;transform:scale(.94)}}
+header{display:flex;justify-content:space-between;align-items:center;color:var(--gold);padding:4px 6px 0 20px;letter-spacing:.18em;font-size:14px}
+.close{font:300 30px/1 sans-serif}
+h1,h2{font-family:var(--serif);margin:0;font-weight:600;letter-spacing:.08em}
+h2{font-size:20px}
+#index{width:min(94vw,890px)}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);padding:12px 22px 22px;gap:18px}
+#grid button{font-size:14px;gap:9px;min-width:0}
+#grid img{width:100%;max-height:31dvh;object-fit:contain}
+#grid [aria-current=true]{color:var(--gold);outline:1px solid var(--gold);outline-offset:4px}
+#dish{touch-action:none;text-align:center}
+#picture{position:relative;overflow:hidden;display:grid;place-items:center;height:min(52dvh,460px);cursor:zoom-in;touch-action:none}
+#picture[hidden],p:empty{display:none}
+#picture img{position:absolute;width:100%;height:100%;object-fit:contain;transform-origin:center}
+#picture.big{cursor:zoom-out}
+section{padding:12px 14px}
+h1{font-size:clamp(21px,4vw,32px);text-wrap:balance}
+#price{font-size:clamp(16px,3vw,22px);line-height:1.75;white-space:pre-line;margin-top:8px;color:var(--gold)}
+#note{font-size:14px;color:#e7d6c5;margin:10px auto 0;max-width:26em;line-height:1.8}
+#picture[hidden]+section{padding-block:clamp(36px,10vh,90px)}
+footer{gap:24px;font-size:14px}
+footer button{font-size:21px}
+#position{letter-spacing:.12em}
+@media(max-width:540px){#grid{grid-template-columns:repeat(2,1fr);gap:16px}#count{width:91px}nav{gap:0}nav button{width:min(42px,13vw)}#stage{padding-inline:0}#picture{height:min(45dvh,90vw)}}
+@media(max-height:540px) and (orientation:landscape){
+ :root{--bar:42px}#stage{padding:2px 0 0}
+ #detail{width:90vw}#dish:has(#picture:not([hidden])){display:grid;grid-template-columns:55% 45%;align-items:center}#picture{height:calc(89dvh - 94px)}
+ #picture[hidden]+section{padding:10px}h1{font-size:20px}#price{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#picture img{max-width:none;max-height:none}
+.steam{position:absolute;pointer-events:none;contain:strict}
+
+#steamSwitch[hidden],#steamSwitch:not(.paused) .offMark{display:none}
+#steamSwitch{width:100px;grid-auto-flow:column;gap:6px;justify-content:center;border-radius:20px;font-size:14px}
+#steamSwitch.paused{color:#ffecd6}
+@media(min-width:821px){#steamSwitch{position:absolute;left:clamp(14px,3vw,48px)}}
+@media(max-width:820px){#steamSwitch{width:40px}#steamSwitch span{display:none}}
+@media(max-width:554px) and (orientation:portrait){
+ body nav:has(#steamSwitch:not([hidden])){grid-template-columns:repeat(2,1fr) 85px repeat(4,1fr);width:min(100vw,380px);justify-self:center;gap:0}
+ body nav:has(#steamSwitch:not([hidden])) button:not(#count){width:min(10.3vw,42px)}
+}
+@media(max-width:554px) and (orientation:landscape){
+ body nav:has(#steamSwitch:not([hidden])) button:not(#count){width:8vw}
+}
+
+#stage[data-dir="back"]:not(.zoomed),#stage[data-dir="back"]:not(.zoomed) .page{cursor:w-resize}
+#stage[data-dir="forward"]:not(.zoomed),#stage[data-dir="forward"]:not(.zoomed) .page{cursor:e-resize}
+/* 訂位放在閱讀區外。開啟餐點或目錄後，同一個連結移至對話框標頭。 */
+nav{position:relative}
+#reserveSlot{position:absolute;right:clamp(14px,3vw,48px)}
+#reserve{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 20px;border-radius:24px;border:1px solid #efb97c;background:linear-gradient(#b72d24,#961e18);color:#fff9eb;box-shadow:inset 0 0 0 2px #8d201870,0 3px 9px #0003;font-size:15px;font-weight:600;letter-spacing:.09em;text-decoration:none;white-space:nowrap;touch-action:manipulation}
+#reserve svg{width:18px;height:18px;color:#ffe1b5}
+#reserve:hover{background:#c13a2c}
+#reserve:active{background:#861e16}
+#reserve:focus-visible{outline:2px solid #ffdf98;outline-offset:2px}
+header #reserve{margin-left:auto;margin-right:6px;min-height:34px;font-size:14px;padding:0 14px}
+dialog header{position:sticky;top:0;z-index:2;background:#30241e;padding-bottom:4px}
+@media(max-width:820px){
+ #reserveSlot{position:static;min-width:148px;min-height:36px;display:grid;place-content:center}
+ #reserve{min-height:36px;padding:0 14px;font-size:14px}
+ nav{gap:2px}
+}
+@media(max-width:554px) and (orientation:portrait){
+ nav{height:auto;display:grid;grid-template-columns:42px 42px 94px 42px 42px 42px;justify-items:center;padding:4px 0 10px}
+ #reserveSlot{grid-column:1/-1;width:100%;min-height:46px}
+ #reserveSlot #reserve{min-height:42px;min-width:min(70vw,320px);font-size:16px}
+}
+@media(max-width:554px) and (orientation:landscape){
+ nav{gap:0}nav button{width:9vw}
+ #count{width:19vw;font-size:13px;letter-spacing:0}
+ #reserveSlot{min-width:29vw}#reserve{padding:0 8px;font-size:12px;letter-spacing:.02em}
+ #reserve svg{display:none}
+}
+@media(max-height:540px){#reserve{min-height:34px}}
+@media(max-width:380px){
+ header #reserve{padding:0 10px;letter-spacing:0;font-size:13px}
+ header #reserve svg{display:none}header{padding-left:10px}
+ #grid{padding-inline:12px}
+}
+</style>
+<body>
+<main id="stage" aria-label="洺夏和野鍋物菜單"><div id="book"></div></main>
+<nav aria-label="閱讀工具">
+ <button id="contents" title="菜單目錄" aria-label="菜單目錄"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></button>
+ <button id="prev" aria-label="上一頁" title="上一頁"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+ <button id="count" aria-live="polite"></button>
+ <button id="next" aria-label="下一頁" title="下一頁"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+ <button id="zoom" title="放大菜單" aria-label="放大菜單"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6M10 7v6"/></svg></button>
+ <button id="steamSwitch" title="暫停熱氣" aria-label="暫停熱氣" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16C10 11 1 10 6 4M12 16C17 10 7 9 13 2M19 16C24 11 15 10 20 4M3 20Q12 23 21 20"/><path class="offMark" d="M2 2l20 20"/></svg><span>暫停熱氣</span></button>
+ <button id="full" title="全螢幕" aria-label="全螢幕"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+ <div id="reserveSlot"><a id="reserve" href="https://inline.app/booking/-OsMKH8bfqMjK66nyxBx:inline-live-4/-OsMKHFxaArOyDvwTrn8?language=zh-tw" target="_blank" rel="noopener noreferrer" title="另開訂位頁面"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-12 5 2 2 4-4"/></svg>忍不住想訂位</a></div>
+</nav>
+<dialog id="index" aria-label="菜單目錄">
+ <header><h2>菜單目錄</h2><button class="close" aria-label="關閉目錄">×</button></header>
+ <div id="grid"></div>
+</dialog>
+<dialog id="detail" aria-labelledby="name">
+ <header><span id="chapter"></span><button class="close" aria-label="關閉餐點">×</button></header>
+ <div id="dish"><div id="picture"></div>
+ <section aria-live="polite"><h1 id="name"></h1><div id="price"></div><p id="note"></p></section></div>
+ <footer><button id="lastDish" aria-label="上一道">〈</button><span id="position"></span><button id="nextDish" aria-label="下一道">〉</button></footer>
+</dialog>
+<script>
+const layers={
+ "1": [],
+ "2": [],
+ "3": [
+  [
+   "3之189",
+   0.06817042606516291,
+   0.15490960652250974,
+   0.3423558897243108,
+   0.18291386033321516
+  ],
+  [
+   "3之190",
+   0.07017543859649122,
+   0.34384969868840837,
+   0.3423558897243108,
+   0.18291386033321516
+  ],
+  [
+   "3之191",
+   0.34887218045112783,
+   0.20560085076214107,
+   0.37142857142857144,
+   0.20347394540942929
+  ],
+  [
+   "3之192",
+   0.35388471177944864,
+   0.4034030485643389,
+   0.3609022556390977,
+   0.1900035448422545
+  ],
+  [
+   "3之193",
+   0.6045112781954888,
+   0.3342786246012052,
+   0.37142857142857144,
+   0.20347394540942929
+  ],
+  [
+   "3之194",
+   0.05162907268170426,
+   0.7107408720311946,
+   0.37593984962406013,
+   0.20524636653668912
+  ],
+  [
+   "3之195",
+   0.061152882205513785,
+   0.5210918114143921,
+   0.3568922305764411,
+   0.1946118397731301
+  ],
+  [
+   "3之196",
+   0.6295739348370928,
+   0.1619992910315491,
+   0.324812030075188,
+   0.16164480680609714
+  ],
+  [
+   "3之197",
+   0.35288220551378446,
+   0.7610776320453739,
+   0.3634085213032581,
+   0.18929457639135058
+  ],
+  [
+   "3之198",
+   0.6085213032581454,
+   0.7192484934420418,
+   0.3634085213032581,
+   0.1889400921658986
+  ],
+  [
+   "3之238",
+   0.6255639097744361,
+   0.5427153491669621,
+   0.3288220551378446,
+   0.1552640907479617
+  ],
+  [
+   "3之239",
+   0.3558897243107769,
+   0.587025877348458,
+   0.3508771929824561,
+   0.1814959234314073
+  ]
+ ],
+ "4": [
+  [
+   "4之95",
+   0.6521303258145363,
+   0.6689117334278625,
+   0.34786967418546366,
+   0.3310882665721375
+  ]
+ ],
+ "5": [
+  [
+   "5之239",
+   0.020050125313283207,
+   0.2534562211981567,
+   0.35639097744360904,
+   0.336760014179369
+  ],
+  [
+   "5之240",
+   0.6952380952380952,
+   0.20170152428216945,
+   0.3047619047619048,
+   0.36795462601914214
+  ],
+  [
+   "5之241",
+   0.3423558897243108,
+   0.4037575327897909,
+   0.3433583959899749,
+   0.3605104572846508
+  ],
+  [
+   "5之242",
+   0.43859649122807015,
+   0.0467919177596597,
+   0.3107769423558897,
+   0.32683445586671395
+  ]
+ ],
+ "6": [],
+ "7": [
+  [
+   "7之237",
+   0.3593984962406015,
+   0.7362637362637363,
+   0.2536340852130326,
+   0.26373626373626374
+  ],
+  [
+   "7之238",
+   0.02706766917293233,
+   0.33888691953208083,
+   0.3022556390977444,
+   0.23998582063098192
+  ],
+  [
+   "7之239",
+   0.04711779448621554,
+   0.5090393477490252,
+   0.3137844611528822,
+   0.32967032967032966
+  ],
+  [
+   "7之240",
+   0.08320802005012531,
+   0.10634526763559021,
+   0.24461152882205514,
+   0.25771003190358027
+  ],
+  [
+   "7之241",
+   0.6581453634085213,
+   0.10669975186104218,
+   0.23508771929824562,
+   0.2467210209145693
+  ],
+  [
+   "7之242",
+   0.67468671679198,
+   0.6880538816022687,
+   0.24010025062656642,
+   0.25239276852180076
+  ],
+  [
+   "7之243",
+   0.6115288220551378,
+   0.380716058135413,
+   0.33784461152882206,
+   0.3555476781283233
+  ],
+  [
+   "7之244",
+   0.08521303258145363,
+   0.7341368309110244,
+   0.2736842105263158,
+   0.26586316908897556
+  ],
+  [
+   "7之245",
+   0.656641604010025,
+   0.29244948599787307,
+   0.24761904761904763,
+   0.2513293158454449
+  ],
+  [
+   "7之246",
+   0.35538847117794486,
+   0.12371499468273661,
+   0.26165413533834586,
+   0.2651542006380716
+  ],
+  [
+   "7之247",
+   0.3779448621553885,
+   0.5817086139666785,
+   0.22907268170426065,
+   0.2162353775257001
+  ],
+  [
+   "7之248",
+   0.35388471177944864,
+   0.3665366891173343,
+   0.2646616541353383,
+   0.250265863169089
+  ]
+ ],
+ "8": []
+};
+
+</script><script>
+const bounds={"3之189":[1329,1006,156,114,1002,707],"3之190":[1329,1006,156,114,1002,707],"3之191":[1442,1118,219,179,983,735],"3之192":[1401,1043,174,139,1033,731],"3之193":[1442,1118,221,180,982,733],"3之194":[1459,1126,202,181,1026,743],"3之195":[1385,1070,179,161,1015,731],"3之196":[1261,890,164,85,912,725],"3之197":[1410,1039,203,133,980,772],"3之198":[1410,1038,205,132,978,772],"3之238":[1276,854,122,14,1023,808],"3之239":[1362,996,152,89,1047,760],"4之61":[2107,1804,52,152,2045,1630],"4之95":[1411,2111,165,783,949,718],"5之239":[1583,2115,115,377,1391,1378],"5之240":[1430,2114,142,605,1094,1056],"5之241":[1423,2114,118,491,1217,1171],"5之242":[1425,2116,83,586,1272,1095],"7之237":[1428,2119,295,979,973,888],"7之238":[1891,2121,544,692,1313,1220],"7之239":[1425,2116,283,681,1002,936],"7之240":[1429,2120,160,789,1159,1098],"7之241":[1430,2121,40,629,1300,1205],"7之242":[1429,2120,111,761,1227,1148],"7之243":[1423,2115,395,1154,648,644],"7之244":[1427,2118,218,647,1094,883],"7之245":[1479,2120,115,860,1274,1014],"7之246":[1483,2119,113,861,1270,1022],"7之247":[1592,2124,31,511,1550,1531],"7之248":[1589,2121,272,572,971,935]};
+
+</script><script>
+// 座標對應原稿校樣 893 × 1263。大圖編號對應頁次和該頁置入物件。
+const titles=['','封面','用餐須知','選湯頭','選主餐','套餐與加購','單點肉品','單點海鮮','門市資訊'];
+const dishes=Array.from({length:9},()=>[]);
+function add(page,name,price,pic,box,note=''){
+  const item={page,name,price,pic,boxes:[box],note};
+  dishes[page].push(item);
+  return item;
+}
+const soup=[
+ ['和風昆布湯',0,189,82,213,444],['養身藥膳鍋',58,191,348,287,531],['風味牛骨湯',58,196,602,211,444],
+ ['鮮蔬素食鍋',58,190,82,446,688],['韓式泡菜鍋',58,192,348,533,756],['鋤燒壽喜鍋',68,193,602,446,684],
+ ['香醇牛奶鍋',68,195,82,690,926],['剝皮辣椒鍋',88,239,348,758,986],['胡椒豚骨湯',68,238,602,686,926],
+ ['香醇麻奶鍋',88,194,82,928,1189],['蟲草燕麥奶鍋',88,197,348,988,1234],
+ ['川味麻辣鍋',88,198,602,928,1166],['青花椒麻辣鍋',88,198,602,1166,1235]
+];
+soup.forEach(([name,price,id,x,y,end])=>add(3,name,'$'+price,'3之'+id,[x,y,250,end-y],id===198?'川味麻辣鍋、青花椒麻辣鍋共用菜單照片':''));
+const beef=['美國板腱牛肉','黑安格斯前腿心','黑安格斯胸腹肉','黑安格斯梅花肉','黑安格斯肋眼上蓋','黑安格斯後腰翼板','美國安格斯無骨牛小排','日本A5牛胸腹'];
+const pork=['本土嚴選梅花豬','本土嚴選豚五花','本土嚴選松阪豬'];
+const sizes=(a,b)=>'150g　$'+a+'　｜　200g　$'+b;
+beef.forEach((name,i)=>add(4,name,sizes([488,488,498,508,578,668,698,718][i],[528,528,528,548,618,708,738,758][i]),i===7?'牛':null,[67,765+i*56,392,56]));
+dishes[4][7].boxes.push([100,226,347,214]);
+add(4,'紐澳小羔羊',sizes(388,438),'羊',[565,776,292,103]).boxes.push([448,299,362,199]);
+add(4,'本土雞腿肉套餐',sizes(368,408),'4之95',[560,971,312,112]).boxes.push([627,1083,266,180]);
+add(4,pork[1],sizes(398,438),'豚',[175,476,368,213]);
+pork.forEach((name,i)=>add(5,name,sizes([398,398,518][i],[438,438,568][i]),[null,'豚','5之239'][i],[76,155+i*51,332,51],i===2?'豬肉區共用照片':''));
+dishes[5][2].boxes.push([26,380,299,315]);
+add(5,'海鮮小滿足套餐','$498','5之242',[409,159,472,228]);
+add(5,'海鮮豐富點套餐','$598','5之240',[426,388,467,232]);
+add(5,'海鮮大滿足套餐','$698','5之241',[327,621,553,245]);
+['白蝦2尾、鯛魚1片、鱸魚1片、蛤蜊4顆','白蝦10尾、蛤蜊10顆','白蝦4尾、蛤蜊6顆、生蠔2顆、貝柱4顆、魷魚圈'].forEach((desc,i)=>add(5,'加購海鮮','+$'+[88,168,198][i],null,[58,[866,974,1074][i],405,[108,100,108][i]],desc+'。本區每套餐可選擇乙個'));
+add(5,'素食自助吧','$328',null,[483,979,384,156]);
+[...pork,'本土無骨雞腿肉','紐澳小羔羊',...beef].forEach((name,i)=>{
+  const y=[287,342,398,468,528,595,651,707,763,819,875,931,988,1054];
+  const photo=[null,'豚','5之239','4之95','羊',null,null,null,null,null,null,null,'牛'][i];
+  add(6,name,'單點 120g　$'+[108,108,188,98,138,168,178,178,188,248,268,338,348][i]+'\n套餐加購 120g　$'+[188,188,88,78,108,128,138,138,158,208,228,268,278][i],photo,[118,y[i],621,y[i+1]-y[i]],i===2?'豬肉區共用照片':'');
+});
+['五村燕餃4條','肉食客必推土雞蛋','酥脆魚皮','響鈴卷'].forEach((name,i)=>add(6,name,'$'+[88,15,48,48][i],null,[i<2?122:480,i%2?1142:1083,310,59]));
+[
+ ['白蝦 6尾',88,240,192,450],['海灣貝柱12顆',88,246,221,469],['鯛魚片120克',98,241,154,431],
+ ['蛤蜊 20顆',98,238,450,707],['日本生食級干貝3顆',128,248,469,732],['鮑魚 3顆',128,245,431,671],
+ ['鱸魚片120克',108,239,707,974],['草蝦 3尾',128,247,732,1012],['蝦滑',108,243,671,917],
+ ['生蠔5顆',108,244,974,1225],['扇貝 4顆',128,237,1012,1248],['魷魚圈100克',118,242,917,1170]
+].forEach(([name,price,id,y,end],i)=>add(7,name,'$'+price,'7之'+id,[[61,316,581][i%3],y,[255,265,256][i%3],end-y]));
+
+</script><script>
+const steamBinary='AGFzbQEAAAABiYCAgAABYAV/f39/fwACuoCAgAACA2Vudg9fX2xpbmVhcl9tZW1vcnkCAAADZW52GV9faW5kaXJlY3RfZnVuY3Rpb25fdGFibGUBcAAAA4KAgIAAAQAHj4CAgAABC3JlbmRlclN0ZWFtAAAKkIaAgAABjQYMAX8BfQJ/AX0BfwF9AX8BfQR/C30CfwJ9AkAgBEEBSA0AIANBAUgNACAAQQNqIQUgA7IhBiADQQJ0IQdBACEIA0AgAiAIQTBsaiIAKgIAIgkgCfwAIgqykyELIAAqAgQiCSAJ/AAiDLKTIQ0gASAKQQh0IgpBgP4DcWohDiABIAxBCHQiDEGA/gNxaiEPIAEgCkGAAmpBgP4DcWohECABIAxBgAJqQYD+A3FqIREgACoCLCESIAAqAighEyAAKgIYIRQgACoCJCEVIAAqAhQhFiAAKgIgIRcgACoCHCEYIAAqAhAhGSAAKgIIIRogACoCDCEbIAUhAEEAIQoDQCAAQwAAMkMgECARIAqzQwAAAD+SIAaVQwAAAL+SIglDAAC4wpQgG5IiHPwAIgxBAWpB/wFxIh1qLQAAsyARIAxB/wFxIh5qLQAAsyIfkyAcIAyykyIclCAfkiAPIB1qLQAAsyAPIB5qLQAAsyIfkyAclCAfkiIckyANlCAckiIfQ/T9VD2UIAlDAADqQpQgGpKSIhz8ACIMQQFqQf8BcSIdai0AALMgECAMQf8BcSIeai0AALMiIJMgHCAMspMiHJQgIJIgDiAdai0AALMgDiAeai0AALMiIJMgHJQgIJIiHJMgC5QgHJIiIEOmm0Q7lENmZiY/kiAfQ6RwvT6UICBDrkchP5RDAAAwQZKSQwAAgD8gCSAJQwAAgECUlCIcIByUIByUIByUkyASlEMAAIA/IBggHyAgk0NYcwA6lCAJkiIJIBSTlCIcIByUIhyTQwAAAAAgHEMAAIA/XRsiHCAcIByUlCATlEMAAIA/IBggCSAZk5QiHCAclCIck0MAAAAAIBxDAACAP10bIhwgHCAclJQgF5QgFUMAAIA/IBggCSAWk5QiCSAJlCIJk0MAAAAAIAlDAACAP10bIgkgCSAJlJSUkpKUlJQiCSAJQwAAMkNeG0MAAAA/lEMAAAA/kvwBOgAAIABBBGohACADIApBAWoiCkcNAAsgBSAHaiEFIAhBAWoiCCAERw0ACwsLAKSAgIAAB2xpbmtpbmcCCJWAgIAAAgCkAQALcmVuZGVyU3RlYW0FkAEAAL+AgIAACXByb2R1Y2VycwEMcHJvY2Vzc2VkLWJ5AQtBcHBsZSBjbGFuZxkyMS4wLjAgKGNsYW5nLTIxMDAuNC4xLjEpAJSBgIAAD3RhcmdldF9mZWF0dXJlcwgrC2J1bGstbWVtb3J5Kw9idWxrLW1lbW9yeS1vcHQrFmNhbGwtaW5kaXJlY3Qtb3ZlcmxvbmcrCm11bHRpdmFsdWUrD211dGFibGUtZ2xvYmFscysTbm9udHJhcHBpbmctZnB0b2ludCsPcmVmZXJlbmNlLXR5cGVzKwhzaWduLWV4dA==';
+
+</script><script>
+// 只更新各鍋上方的小畫布，所有鍋共用一張由程式產生的循環亂流表。
+const steam=(()=>{
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ // 每行為湯面中心、蒸氣範圍的寬高及濃度，位置依相容頁面校樣。
+ const plans={
+   2:[1165,1648,[
+    [627,1196,425,341,.89],[940,1342,448,382,.92],[179,1647,468,317,.78]
+   ]],
+   3:[893,1263,[
+    [212,348,213,154,1],[475,428,218,171,.96],[704,346,207,152,1.02],
+    [212,589,215,152,1.02],[474,659,210,134,1],[704,589,213,152,.97],
+    [212,822,213,141,1.16],[474,886,209,131,1],[704,819,211,141,1.12],
+    [212,1064,210,145,.96],[474,1115,217,132,1.12],[704,1065,210,145,.96]
+   ]]
+ };
+ const toggle=document.getElementById('steamSwitch');
+ // 離線試閱版在減少動態效果下以緩速展示，可隨時暫停。
+ let paused=false;
+ toggle.onclick=()=>{
+   paused=!paused;
+   toggle.classList.toggle('paused',paused);
+   const label=paused?'播放熱氣':'暫停熱氣';
+   toggle.title=label;
+   toggle.setAttribute('aria-label',label);
+   toggle.querySelector('span').textContent=label;
+   sync();
+ };
+ const groups=new Map();
+ let field,frame=0,last=0,clock=0,active=[];
+ function prepare(){
+   let seed=91839;
+   const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)-.5;
+   const grid=Float32Array.from({length:65536},random);
+   const smooth=t=>t*t*(3-2*t);
+   function noise(x,y,periodX,periodY){
+     const i=Math.floor(x),j=Math.floor(y),a=smooth(x-i),b=smooth(y-j);
+     const k=(j&(periodY-1))<<8,l=((j+1)&(periodY-1))<<8,u=i&(periodX-1),v=(i+1)&(periodX-1);
+     return (grid[k+u]*(1-a)+grid[k+v]*a)*(1-b)+(grid[l+u]*(1-a)+grid[l+v]*a)*b;
+   }
+   field=new Uint8Array(65536);
+   for(let y=0;y<256;y++)for(let x=0;x<256;x++){
+     // 週期取樣，細絲隨較大的渦流偏折。
+     const bend=38*noise(x/32,y/32,8,8)+10*noise(x/8,y/16,32,16);
+     const u=x+bend,v=y+20*noise(y/32,x/32,8,8);
+     const n=.47+noise(u/16,v/32,16,8)*.83+noise(u/8,v/16,32,16)*.48+noise(u/4,v/8,64,32)*.20+noise(u/2,v/4,128,64)*.1;
+     field[y*256+x]=Math.min(255,Math.max(0,n)**2*227);
+   }
+   initEngine();
+ }
+ // 共用固定大小的記憶體，原始像素、紋理、每列參數互不重疊。
+ const TEX=1024, ROW=TEX+65536, OUT=ROW+128*48;
+ let rows=new Float32Array(128*12),engine=null;
+ function initEngine(){
+   if(typeof WebAssembly==='undefined'||typeof steamBinary==='undefined')return;
+   try{
+     const bytes=Uint8Array.from(atob(steamBinary),c=>c.charCodeAt(0));
+     const memory=new WebAssembly.Memory({initial:4});
+     const env={__linear_memory:memory,__indirect_function_table:new WebAssembly.Table({initial:1,element:'anyfunc'})};
+     const {exports}=new WebAssembly.Instance(new WebAssembly.Module(bytes),{env});
+     new Uint8Array(memory.buffer,TEX,65536).set(field);
+     const output=new Uint8Array(memory.buffer,OUT,128*128*4);
+     new Uint32Array(memory.buffer,OUT,128*128).fill(0x00f3fbff);
+     rows=new Float32Array(memory.buffer,ROW,128*12);
+     engine={render:exports.renderSteam,output};
+   }catch{engine=null}
+ }
+ function make(n,el){
+   const [W,H,spots]=plans[n];
+   const pots=spots.map(([x,y,w,h,strength],i)=>{
+     const canvas=document.createElement('canvas');
+     canvas.className='steam';canvas.setAttribute('aria-hidden','true');
+     const a=canvas.width=n===2?116:76,b=canvas.height=n===2?112:60;
+     Object.assign(canvas.style,{left:(x-w/2)/W*100+'%',top:(y-h)/H*100+'%',width:w/W*100+'%',height:h/H*100+'%'});
+     el.append(canvas);
+     const ctx=canvas.getContext('2d');
+     const pixels=ctx.createImageData(a,b);
+     new Uint32Array(pixels.data.buffer).fill(0x00f3fbff);
+     const fade=Float32Array.from({length:b},(_,j)=>{
+       const s=j/(b-1);
+       return strength*Math.min(1,s*3.4)*Math.min(1,(1-s)*4.6)*(.62+.31*Math.sin(Math.PI*s));
+     });
+     const id=i+(n===2?12:0);
+     // 15 個獨立相位、流速及濃淡週期，鄰鍋錯開。
+     return {ctx,pixels,fade,a,b,seed:37+id*67,phase:id*2.39996+.4,
+       speed:14+((id*7)%15)*.51,period:5.4+((id*11)%15)*.31};
+   });
+   groups.set(n,pots);
+   return pots;
+ }
+ // 不支援模組或執行環境限制時，使用與 C++ 相同的公式。
+ function sample(x,y){
+   const i=x|0,j=y|0,dx=x-i,dy=y-j;
+   const a=i&255,b=(i+1)&255,c=(j&255)*256,d=((j+1)&255)*256;
+   return (field[c+a]*(1-dx)+field[c+b]*dx)*(1-dy)+(field[d+a]*(1-dx)+field[d+b]*dx)*dy;
+ }
+ function puff(x){const f=x*x<1?1-x*x:0;return f*f*f}
+ function fallback(data,a,b){
+   for(let j=0,r=0;j<b;j++,r+=12){
+     for(let i=0,k=j*a*4+3;i<a;i++,k+=4){
+       const x=(i+.5)/a-.5,v=sample(rows[r+3]-92*x,rows[r+1]);
+       const u=sample(rows[r+2]+117*x+.052*v,rows[r]),p=x+.00049*(v-u);
+       const m=puff((p-rows[r+4])*rows[r+7])*rows[r+8]
+              +puff((p-rows[r+5])*rows[r+7])*rows[r+9]
+              +puff((p-rows[r+6])*rows[r+7])*rows[r+10];
+       const edge=4*x*x;
+       const alpha=rows[r+11]*m*(11+.63*u+.37*v)*(.65+.003*u)*(1-edge*edge*edge*edge);
+       data[k]=(alpha>178?178:alpha)*.5;
+     }
+   }
+ }
+ function draw({ctx,pixels,fade,a,b,seed,speed,period,phase},t){
+   const sin=Math.sin;
+   const cycle=t*(2*Math.PI/period)+phase;
+   const lift=speed*t+3*sin(cycle);
+   const ty=256+(lift+seed)%256,cy=256+(lift*.717+seed*3)%256;
+   for(let j=0,r=0;j<b;j++,r+=12){
+     const s=j/(b-1),h=1-s,age=cycle-h*3.2,flow=age*.67+phase;
+     // 熱氣分布於整個湯面，升高後向外擴散，三股熱流的飄移及濃淡不同。
+     const wind=(.025+.07*h)*sin(flow+h*1.4)+.038*h*sin(age*1.37+phase);
+     const span=.151+.049*h;
+     rows[r]=ty+92*s;
+     rows[r+1]=cy+76*s;
+     rows[r+2]=512+seed+wind*78+5*sin(age*.86+s*5);
+     rows[r+3]=512+seed*2-wind*95+7*sin(flow+s*4);
+     rows[r+4]=wind-span+.041*sin(age*1.17+phase);
+     rows[r+5]=wind+.046*sin(flow*1.72+1.9);
+     rows[r+6]=wind+span+.036*sin(age*.82+3.3);
+     rows[r+7]=1/(.18+.109*h);
+     rows[r+8]=.89+.34*sin(age);
+     rows[r+9]=.81+.29*sin(age*1.24+2.25);
+     rows[r+10]=.86+.33*sin(age*.88+4.51);
+     rows[r+11]=fade[j]*(1.07+.24*sin(age+phase*.37)+.1*sin(flow*.72));
+   }
+   if(engine){
+     engine.render(OUT,TEX,ROW,a,b);
+     pixels.data.set(engine.output.subarray(0,a*b*4));
+   }else fallback(pixels.data,a,b);
+   ctx.putImageData(pixels,0,0);
+ }
+ function tick(now){
+   frame=requestAnimationFrame(tick);
+   const fps=reduce.matches||!engine?15:24;
+   if(last&&now-last<1000/fps-1)return;
+   if(last)clock+=Math.min(90,now-last)*(reduce.matches ? .68 : 1)/1000;
+   last=now;
+   for(const pot of active)draw(pot,clock);
+ }
+ function sync(){
+   cancelAnimationFrame(frame);frame=0;last=0;active=[];
+   toggle.hidden=!document.querySelector('#book > .page[data-n="2"]:not([inert]),#book > .page[data-n="3"]:not([inert])');
+   if(toggle.hidden||document.hidden||document.querySelector('dialog[open]'))return;
+   for(const n of [2,3]){
+     const el=document.querySelector('#book > .page[data-n="'+n+'"]:not([inert])');
+     if(!el)continue;
+     if(!field)prepare();
+     active.push(...(groups.get(n)||make(n,el)));
+   }
+   if(!active.length)return;
+   for(const pot of active)draw(pot,clock);
+   if(!paused)frame=requestAnimationFrame(tick);
+ }
+ reduce.addEventListener('change',sync);
+ document.addEventListener('visibilitychange',sync);
+ const observer=new MutationObserver(sync);
+ document.querySelectorAll('dialog').forEach(d=>observer.observe(d,{attributes:true,attributeFilter:['open']}));
+ return {sync,get renderer(){return engine?"WebAssembly":"JavaScript"}};
+})();
+
+</script><script>
+// 依第四頁 1995 × 2821 底稿的金邊定位。只在徽章附近繪製，中心完全透明。
+const badgeLight=(()=>{
+ const left=163,right=347,top=516,bottom=573,r=13;
+ const ox=141,oy=494,w=228,h=101;
+ const a=right-left-2*r,b=bottom-top-2*r,q=Math.PI*r/2,L=2*(a+b)+4*q;
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ let canvas,ctx,pixels,frame=0,delay=0,start=null,previous=-100;
+ const strip=[];
+ // 每四分之一像素預先算好金色漸層與白色亮點，逐格只移動索引。
+ const bands=new Float32Array(1025*3);
+ const sq=x=>x*x;
+ // 將每個像素投影到圓角框的直線或圓弧，取得沿邊距離和離金邊的距離。
+ function setup(){
+   for(let i=0;i<=1024;i++){
+     const d=(i-512)*.25;
+     bands[3*i]=Math.exp(-.5*sq(d/(d<0?39:21)));
+     bands[3*i+1]=Math.exp(-.5*sq(d/11));
+     bands[3*i+2]=Math.exp(-.5*sq(d/3.8));
+   }
+   canvas=document.createElement('canvas');
+   canvas.width=w;canvas.height=h;
+   canvas.setAttribute('aria-hidden','true');
+   Object.assign(canvas.style,{position:'absolute',pointerEvents:'none',
+     left:100*ox/1995+'%',top:100*oy/2821+'%',width:100*w/1995+'%',height:100*h/2821+'%'});
+   ctx=canvas.getContext('2d');
+   pixels=ctx.createImageData(w,h);
+   const cx=(left+right)/2,cy=(top+bottom)/2;
+   for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+     const x=i+ox+.5-cx,y=j+oy+.5-cy;
+     const u=Math.abs(x)-a/2,v=Math.abs(y)-b/2;
+     const d=Math.hypot(Math.max(0,u),Math.max(0,v))+Math.min(0,Math.max(u,v))-r;
+     if(d < -3.1||d>20)continue;
+     let s;
+     if(u<=0)s=y<0?x+a/2:a+b+2*q+a/2-x;
+     else if(v<=0)s=x>0?a+q+b/2+y:2*a+b+3*q+b/2-y;
+     else {
+       const theta=r*Math.atan2(u,v);
+       s=y<0?(x>0?a+theta:L-theta):(x>0?a+b+2*q-theta:2*a+b+2*q+theta);
+     }
+     const core=Math.exp(-.5*sq(d/1.58));
+     const halo=d<0?0:Math.exp(-.5*sq(d/6.9));
+     strip.push({k:4*(j*w+i),s,d,core,halo});
+   }
+ }
+ function paint(t){
+   const data=pixels.data;
+   data.fill(0);
+   const head=L*t, envelope=Math.min(1,t*16,(1-t)*12);
+   const gleam=.78+.22*Math.cos(4*Math.PI*t+.6);
+   for(const {k,s,d,core,halo} of strip){
+     let delta=s-head;
+     if(delta>L/2)delta-=L;
+     if(delta< -L/2)delta+=L;
+     if(delta< -128||delta>68)continue;
+     const offset=3*((delta*4+512.5)|0);
+     const light=bands[offset],shine=bands[offset+1],flare=bands[offset+2];
+     const amount=shine*1.28*core+flare*halo*.86;
+     const white=amount>1?1:amount;
+     data[k]=255;
+     data[k+1]=188+67*white+26*light*core;
+     data[k+2]=55+200*white+49*light*core;
+     const strength=core*(.92*light+.66*shine)
+        +halo*gleam*(.35*light+.38*shine+.26*flare);
+     data[k+3]=255*envelope*(strength>1?1:strength);
+   }
+   ctx.putImageData(pixels,0,0);
+ }
+ function tick(now){
+   if(start===null)start=now;
+   const t=(now-start)/(reduce.matches?4600:3500);
+   if(t>=1){
+     ctx.clearRect(0,0,w,h);
+     start=null;frame=0;delay=setTimeout(sync,2200);
+     return;
+   }
+   if(now-previous>=(reduce.matches?49:32)){paint(t);previous=now}
+   frame=requestAnimationFrame(tick);
+ }
+ function sync(){
+   clearTimeout(delay);cancelAnimationFrame(frame);
+   const page=document.querySelector('#book > .page[data-n="4"]:not([inert])');
+   if(canvas)ctx.clearRect(0,0,w,h);
+   if(!page||document.hidden||document.querySelector('dialog[open]'))return;
+   if(!canvas)setup();
+   if(canvas.parentNode!==page)page.append(canvas);
+   start=null;previous=-100;
+   frame=requestAnimationFrame(tick);
+ }
+ document.addEventListener('visibilitychange',sync);
+ reduce.addEventListener('change',sync);
+ const observer=new MutationObserver(sync);
+ document.querySelectorAll('dialog').forEach(d=>observer.observe(d,{attributes:true,attributeFilter:['open']}));
+ return {sync};
+})();
+
+</script><script>
+'use strict';
+const $=id=>document.getElementById(id);
+const reserve=$('reserve'),slot=$('reserveSlot');
+const stage=$('stage'),book=$('book'),detail=$('detail'),toc=$('index'),picture=$('picture');
+const image=(src,alt='')=>Object.assign(new Image(),{src,alt,draggable:false});
+const asset=name=>'網頁素材/'+name+'.webp';
+const clamp=(n,v,w)=>Math.min(w,Math.max(n,v));
+const pad=n=>String(n).padStart(2,'0');
+let current=location.hash==='#3'?3:1,spread=false,visible=[],active,returnFocus,skipClick=0;
+const pages=new Map();
+function page(n){
+ if(pages.has(n))return pages.get(n);
+ const el=document.createElement('div');
+ el.className='page';el.dataset.n=n;el.setAttribute('role','group');el.setAttribute('aria-label',titles[n]);
+ const base=image(asset('底稿'+n),titles[n]);base.className='base';el.append(base);
+ for(const [id,x,y,w,h] of layers[n]){
+   const pic=image(asset('菜圖'+id));place(pic,x,y,w,h);el.append(pic);
+ }
+ dishes[n].forEach((dish,i)=>dish.boxes.forEach(([x,y,w,h],j)=>{
+    const hit=document.createElement('button');hit.className='hit';hit.dataset.i=i;
+    hit.setAttribute('aria-label',dish.name+' '+dish.price);
+    place(hit,x/893,y/1263,w/893,h/1263);
+    if(j)hit.tabIndex=-1;
+    hit.onclick=()=>{current=n;openDish(dish,hit)};
+    el.append(hit);
+ }));
+
+ el.onpointerdown=()=>{current=n};
+ pages.set(n,el);return el;
+}
+function place(el,x,y,w,h){
+ Object.assign(el.style,{left:x*100+'%',top:y*100+'%',width:w*100+'%',height:h*100+'%'});
+}
+function range(n){return !spread||n===1||n===8?[n]:[n-n%2,n-n%2+1]}
+function layout(){
+ const css=getComputedStyle(stage);
+ const availW=stage.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight);
+ const availH=stage.clientHeight-parseFloat(css.paddingTop);
+ const w=Math.min(availW/visible.length,availH*595.276/841.89);
+ book.style.setProperty('--page',w+'px');
+ book.style.setProperty('--width',w*visible.length+'px');
+ book.style.setProperty('--height',w*841.89/595.276+'px');
+}
+function render(n,animate=false){
+ const before=visible;
+ book.getAnimations().forEach(animation=>animation.cancel());
+ current=clamp(1,n,8);visible=range(current);
+ reader.reset();layout();
+ book.replaceChildren(...visible.map((v,i)=>{
+   const el=page(v);el.style.left=(i*50)+'%';return el;
+ }));
+ $('prev').disabled=visible[0]===1;
+ $('next').disabled=current===8;
+ $('count').innerHTML=current===1?'翻開菜單':current===8?'回到封面':'<span>'+visible.map(pad).join('–')+' <small> / 08</small></span>';
+ $('count').title=current===1?'翻開菜單':current===8?'回到封面':'菜單目錄';
+ if(animate&&before.join()!=visible.join()&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   const dir=visible[0]>before[0]?1:-1;
+   if(before.length===2&&visible.length===2){
+     // 舊頁下方先露出新頁，翻過中線後顯示新紙背面。
+     const left=dir===1,under=page(before[left?0:1]).cloneNode(true);
+     under.inert=true;book.append(under);
+     const face=document.createElement('div');face.className='turn';face.inert=true;
+     face.style.left=left?'50%':'0';face.style.transformOrigin=left?'left':'right';
+     face.append(page(before[left?1:0]).cloneNode(true));book.append(face);
+     const back=face.cloneNode(false);back.style.left=left?'0':'50%';back.style.transformOrigin=left?'right':'left';back.append(page(visible[left?0:1]).cloneNode(true));book.append(back);
+     for(const [leaf,start] of [[face,0],[back,180]]){
+        const pose=a=>'perspective(2000px) rotateY('+((start-a)*dir)+'deg)';
+        leaf.animate([{transform:pose(0)},{transform:pose(180)}],{duration:510,easing:'cubic-bezier(.42,.03,.17,1)',fill:'forwards'}).onfinish=()=>{leaf.remove();under.remove()};
+     }
+   }else{
+     book.animate([{opacity:.35,transform:'perspective(1600px) translateX('+dir*24+'px) rotateY('+dir*16+'deg)'},{opacity:1,transform:'none'}],{duration:360,easing:'ease-out'});
+   }
+ }
+ steam.sync();
+ badgeLight.sync();
+ delete stage.dataset.dir;
+ const preload=visible.at(-1)+1;
+ if(preload<=8) setTimeout(()=>range(preload).forEach(page),100);
+}
+function go(n){render(n,true)}
+// 先處理餐點；空白處、圖片外圍及頁面兩側皆可翻頁。
+function side(e){
+ if(e.target.closest('.hit')||stage.classList.contains('zoomed'))return 0;
+ const r=stage.getBoundingClientRect();
+ return e.clientX<r.left+r.width/2?(visible[0]>1?-1:0):(visible.at(-1)<8?1:0);
+}
+stage.addEventListener('click',e=>{
+ const dir=side(e);
+ if(dir)move(dir);
+});
+stage.addEventListener('pointermove',e=>{
+ if(e.pointerType!=='mouse')return;
+ const d=side(e),value=d<0?'back':d>0?'forward':'';
+ if(stage.dataset.dir!==value)stage.dataset.dir=value;
+});
+function move(dir){const n=dir===1?visible.at(-1)+1:visible[0]-1;if(n>=1&&n<=8)go(n)}
+$('next').onclick=()=>move(1);$('prev').onclick=()=>move(-1);
+$('count').onclick=()=>current===1?go(2):current===8?go(1):showIndex();
+$('contents').onclick=showIndex;
+function showIndex(){
+ const grid=$('grid');grid.replaceChildren();
+ for(let i=1;i<=8;i++){
+   const btn=document.createElement('button');btn.setAttribute('aria-current',visible.includes(i));
+   btn.append(image(asset('縮圖'+i)),pad(i)+'　'+titles[i]);btn.onclick=()=>{toc.close();go(i)};
+   grid.append(btn);
+ }
+ toc.querySelector('header').insertBefore(reserve,toc.querySelector('.close'));
+ toc.showModal();
+}
+const hero={牛:[89,214,376,238],羊:[442,300,365,218],豚:[172,431,382,264]};
+function openDish(dish,trigger){
+ active=dish;current=dish.page;
+ const list=dishes[current],i=list.indexOf(dish);
+ if(trigger)returnFocus=trigger;
+ $('name').textContent=dish.name;$('price').textContent=dish.price;$('note').textContent=dish.note;
+ $('chapter').textContent=titles[current];
+ $('position').textContent=pad(i+1)+' / '+pad(list.length);
+ picture.hidden=!dish.pic;picture.replaceChildren();viewer.reset();
+ if(dish.pic){
+    const region=hero[dish.pic];
+    const photo=image(asset(region?'大圖4之61':'大圖'+dish.pic),dish.name);
+    picture.append(photo);
+ }
+ if(!detail.open){
+   detail.querySelector('header').insertBefore(reserve,detail.querySelector('.close'));
+   detail.showModal();
+ }
+ detail.scrollTop=0;
+ fitPhoto();
+}
+function fitPhoto(){
+ if(!detail.open||!active.pic)return;
+ const photo=picture.firstChild,rect=hero[active.pic];
+ if(rect){
+   const [x,y,w,h]=rect;
+   const s=Math.min(picture.clientWidth/w,picture.clientHeight/h);
+   Object.assign(photo.style,{width:920*s+'px',height:788*s+'px',left:(picture.clientWidth-w*s)/2-(x+23)*s+'px',top:(picture.clientHeight-h*s)/2-(y+67)*s+'px',clipPath:'inset('+[(y+67)*s,(897-x-w)*s,(721-y-h)*s,(x+23)*s].join('px ')+'px round 4px)',transformOrigin:(x+23+w/2)*s+'px '+(y+67+h/2)*s+'px'});
+ }else{
+   const [W,H,x,y,w,h]=bounds[active.pic];
+   const s=.89*Math.min(picture.clientWidth/w,picture.clientHeight/h);
+   const cx=(x+w/2)*s,cy=(y+h/2)*s;
+   Object.assign(photo.style,{width:W*s+'px',height:H*s+'px',left:(picture.clientWidth/2-cx)+'px',top:(picture.clientHeight/2-cy)+'px',transformOrigin:cx+'px '+cy+'px'});
+ }
+ viewer.apply();
+}
+function stepDish(dir){
+ const list=dishes[current];openDish(list[(list.indexOf(active)+dir+list.length)%list.length]);
+}
+$('lastDish').onclick=()=>stepDish(-1);$('nextDish').onclick=()=>stepDish(1);
+for(const dlg of [detail,toc]){
+ dlg.addEventListener('close',()=>{if(!detail.open&&!toc.open)slot.append(reserve)});
+ dlg.querySelector('.close').onclick=()=>dlg.close();
+ dlg.onclick=e=>{
+   const r=dlg.getBoundingClientRect();
+   if(e.target===dlg&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dlg.close();
+ };
+}
+detail.onclose=()=>{viewer.reset();returnFocus?.focus({preventScroll:true})};
+// 點按、滑動、雙指縮放與拖曳共用座標，避免滑動後誤開餐點。
+function gestures(area,target,turn){
+ const points=new Map();
+ let z=1,dx=0,dy=0,start,dist=0,wasPinch=false;
+ function apply(){
+   const obj=target();if(!obj)return;
+   const maxX=Math.max(0,(obj===book?book.offsetWidth:area.clientWidth)*z/2-area.clientWidth/2);
+   const maxY=Math.max(0,(obj===book?book.offsetHeight:area.clientHeight)*z/2-area.clientHeight/2);
+   dx=clamp(-maxX,dx,maxX);dy=clamp(-maxY,dy,maxY);
+   obj.style.transform=z===1?'':'translate('+dx+'px,'+dy+'px) scale('+z+')';
+   area.classList.toggle('zoomed',z>1);
+   if(area===stage){
+    $('zoom').classList.toggle('on',z>1);
+    $('zoom').title=z===1?'放大菜單':'還原大小';$('zoom').setAttribute('aria-label',$('zoom').title);
+   }else area.classList.toggle('big',z>1);
+ }
+ function reset(){z=1;dx=dy=0;apply()}
+ function toggle(){if(z>1)reset();else{z=2;apply()}}
+ function distance(){const [a,b]=points.values();return Math.hypot(a.x-b.x,a.y-b.y)}
+ area.addEventListener('pointerdown',e=>{
+   if(e.button!==0)return;
+   skipClick=0;
+   const point={x:e.clientX,y:e.clientY};points.set(e.pointerId,point);
+   if(points.size===1){start=point;wasPinch=false}
+   else{wasPinch=true;dist=distance()}
+   e.target.setPointerCapture?.(e.pointerId);
+ });
+ area.addEventListener('pointermove',e=>{
+   const last=points.get(e.pointerId);if(!last)return;
+   const pt={x:e.clientX,y:e.clientY};points.set(e.pointerId,pt);
+   if(points.size>1){
+      const d=distance();z=clamp(1,z*d/Math.max(1,dist),4);dist=d;apply();
+   }else if(z>1){dx+=pt.x-last.x;dy+=pt.y-last.y;apply()}
+ });
+ area.addEventListener('pointercancel',()=>{points.clear()});
+ area.addEventListener('pointerup',e=>{
+   if(!points.delete(e.pointerId)||points.size)return;
+   const x=e.clientX-start.x,y=e.clientY-start.y;
+   if(wasPinch||Math.hypot(x,y)>9)skipClick=performance.now()+300;
+   if(!wasPinch&&z===1&&Math.abs(x)>42&&Math.abs(x)>Math.abs(y)*1.3)turn(x<0?1:-1);
+ });
+ return {apply,toggle,reset};
+}
+document.addEventListener('click',e=>{if(e.detail&&performance.now()<skipClick){e.stopPropagation();e.preventDefault()}},true);
+const reader=gestures(stage,()=>book,move),viewer=gestures(picture,()=>picture.firstChild,stepDish);
+picture.onclick=viewer.toggle;$('zoom').onclick=reader.toggle;
+$('full').hidden=!document.fullscreenEnabled;
+if(!document.fullscreenEnabled)$('full').style.display='none';
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+document.addEventListener('fullscreenchange',()=>{$('full').title=document.fullscreenElement?'退出全螢幕':'全螢幕';$('full').setAttribute('aria-label',$('full').title)});
+document.addEventListener('keydown',e=>{
+ if(toc.open)return;
+ if(e.key==='Escape'&&!detail.open)reader.reset();
+ const dir=({ArrowLeft:-1,ArrowRight:1,PageUp:-1,PageDown:1})[e.key];
+ if(dir){e.preventDefault();detail.open?stepDish(dir):move(dir)}
+ if(!detail.open&&e.key==='Home')go(1);
+ if(!detail.open&&e.key==='End')go(8);
+});
+function resize(){
+ const wide=innerWidth>innerHeight;
+ if(!visible.length||wide!==spread){spread=wide;render(current)}
+ else {layout();reader.apply()}
+ fitPhoto();
+}
+window.addEventListener('resize',resize);
+new ResizeObserver(resize).observe(stage);
+resize();
+
+</script>
+</body></html>
